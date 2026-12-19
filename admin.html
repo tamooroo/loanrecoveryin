@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offer Desk</title>
+<style>
+  :root{
+    --ink:#12132a;--muted:#6b7190;--line:#e9ecf5;
+    --brand:#5b4bdb;--brand2:#8b7bf5;
+    --ok:#0d9c62;--warn:#a35a00;--bg:#f4f5fb;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);padding:20px 14px 70px;font-size:14px;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .mark{width:44px;height:44px;border-radius:14px;flex:0 0 auto;overflow:hidden;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:15px;
+    box-shadow:0 8px 20px rgba(91,75,219,.28)}
+  .mark img{width:100%;height:100%;object-fit:cover}
+  .t1{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .t2{font-size:11.5px;color:var(--muted)}
+  .spacer{flex:1}
+
+  .grid{display:grid;gap:16px}
+  @media(min-width:1000px){.grid{grid-template-columns:1.05fr .95fr;align-items:start}}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(30,25,80,.05)}
+  h2{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:12px}
+  .hint{font-size:11.5px;color:#9aa0b8;line-height:1.5;margin-top:6px}
+
+  label{display:block;font-size:12px;font-weight:600;color:#3d415c;margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;font:inherit;font-size:14px;background:#fafaff;outline:none;
+    transition:border-color .2s,box-shadow .2s,background .2s}
+  input:focus,textarea:focus{border-color:var(--brand);background:#fff;
+    box-shadow:0 0 0 3px rgba(91,75,219,.12)}
+  textarea{resize:vertical;font-family:ui-monospace,Menlo,monospace;
+    font-size:12.5px;line-height:1.6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:420px){.row2{grid-template-columns:1fr}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;padding:13px 18px;border:0;border-radius:13px;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    box-shadow:0 10px 24px rgba(91,75,219,.26);
+    transition:transform .15s,box-shadow .15s;margin-top:14px}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(91,75,219,.32)}
+  .btn:active{transform:translateY(0) scale(.99)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid #d9d3ff;box-shadow:none}
+  .btn.ghost:hover{background:#f7f6ff}
+  .btn.slim{width:auto;margin:0;padding:7px 11px;font-size:11.5px;border-radius:9px;
+    box-shadow:none;font-weight:600}
+  .btn.slim.ghost{padding:6px 10px}
+
+  .logo-row{display:flex;align-items:center;gap:12px;margin-top:6px}
+  .logo-prev{width:54px;height:54px;border-radius:16px;flex:0 0 auto;overflow:hidden;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:17px;border:1px solid var(--line)}
+  .logo-prev img{width:100%;height:100%;object-fit:cover}
+  .logo-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  #out{display:none}
+  #out.on{display:block}
+  .link-box{background:#fafaff;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;font-family:ui-monospace,monospace;font-size:11.5px;
+    word-break:break-all;line-height:1.6;color:#3d415c;max-height:96px;overflow:auto}
+  .short-box{display:flex;align-items:center;gap:8px;background:#f0fff7;
+    border:1px solid #b9ecd4;border-radius:12px;padding:11px 13px;margin-top:10px}
+  .short-box code{flex:1;font-family:ui-monospace,monospace;font-size:12.5px;
+    color:#0d7a4e;word-break:break-all}
+  .mini{font-size:11px;color:#9aa0b8;margin-top:5px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:#fff}
+  .item .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .item .nm{font-weight:700;font-size:13.5px}
+  .item .am{font-weight:700;font-size:13px;color:var(--brand);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .item .meta{font-size:11px;color:var(--muted);margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px}
+  .tag.sent{background:#e6f8ef;color:var(--ok)}
+  .tag.new{background:#fff3e0;color:var(--warn)}
+  .empty{font-size:12.5px;color:#a9aec6;text-align:center;padding:18px 0}
+
+  .doc{border:1px solid var(--line);border-radius:14px;padding:11px;background:#fff;
+    display:flex;gap:11px;align-items:center}
+  .doc .thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:0 0 auto;
+    border:1px solid var(--line);background:#fafaff;cursor:pointer}
+  .doc .body{flex:1;min-width:0}
+  .doc .nm{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc .meta{font-size:11px;color:var(--muted);margin-top:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .doc .btns{display:flex;flex-direction:column;gap:5px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#12132a;color:#fff;font-size:12.5px;font-weight:600;padding:11px 18px;
+    border-radius:99px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .modal{position:fixed;inset:0;background:rgba(12,13,30,.82);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.on{display:flex}
+  .modal img{max-width:100%;max-height:88vh;border-radius:16px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .modal .close{position:absolute;top:16px;right:18px;width:38px;height:38px;
+    border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;
+    font-size:19px;cursor:pointer;line-height:1}
+
+  details.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  details.adv summary{font-size:11.5px;font-weight:700;color:var(--muted);
+    cursor:pointer;list-style:none;letter-spacing:.04em;text-transform:uppercase}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:'▸ ';color:var(--brand)}
+  details.adv[open] summary::before{content:'▾ '}
+
+  .spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark" id="mark">IC</div>
+    <div>
+      <div class="t1" id="topTitle">Offer Desk</div>
+      <div class="t2">Branding · links · payments · documents</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost slim" id="resetAll" title="Wipe this browser's data">Reset</button>
+  </div>
+
+  <div class="grid">
+    <div>
+
+      <section class="panel">
+        <h2>1 · Brand</h2>
+        <label for="appName">App / company name</label>
+        <input id="appName" placeholder="Instant Credit" autocomplete="off">
+        <label>Logo</label>
+        <div class="logo-row">
+          <div class="logo-prev" id="logoPrev">IC</div>
+          <div class="logo-actions">
+            <input type="file" id="logoFile" accept="image/*" hidden>
+            <button class="btn ghost slim" id="pickLogo" type="button">Upload logo</button>
+            <button class="btn ghost slim" id="clearLogo" type="button">Remove</button>
+          </div>
+        </div>
+        <p class="hint">Auto-shrunk to 96px so the link stays short enough to shorten.</p>
+      </section>
+
+      <section class="panel">
+        <h2>2 · Payment settings</h2>
+        <div class="row2">
+          <div>
+            <label for="payee">Payee name (shown to client)</label>
+            <input id="payee" placeholder="Instant Credit Pvt Ltd" autocomplete="off">
+          </div>
+          <div>
+            <label for="upi">UPI ID</label>
+            <input id="upi" placeholder="merchant@okhdfcbank" autocomplete="off">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="rate">Markup % per week after due</label>
+            <input id="rate" type="number" min="0" step="0.5" value="5">
+          </div>
+          <div>
+            <label for="due">Due date</label>
+            <input id="due" type="date">
+          </div>
+        </div>
+        <p class="hint">The client page shows the amount climbing by this % for every week past the due date.</p>
+      </section>
+
+      <section class="panel">
+        <h2>3 · This offer</h2>
+        <div class="row2">
+          <div>
+            <label for="client">Client name</label>
+            <input id="client" placeholder="Ravi Kumar" autocomplete="off">
+          </div>
+          <div>
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" min="0" step="0.01" placeholder="25000">
+          </div>
+        </div>
+        <label for="exp">Link expires (optional)</label>
+        <input id="exp" type="date">
+        <label for="details">Extra details — one per line, "Label: value"</label>
+        <textarea id="details" rows="4" placeholder="Loan ID: LN-2026-0042&#10;Tenure: 8 weeks&#10;Disbursed: 12 Dec 2026"></textarea>
+        <button class="btn" id="generate" type="button">Generate &amp; shorten link</button>
+        <p class="hint">The link is created and shortened in one click.</p>
+      </section>
+
+      <section class="panel" id="out">
+        <h2>Ready to send</h2>
+        <div class="short-box">
+          <code id="shortLink">shortening…</code>
+          <button class="btn ghost slim" id="copyShort" type="button">Copy</button>
+        </div>
+        <p class="mini" id="shortNote"></p>
+        <label style="margin-top:14px">Full link (fallback)</label>
+        <div class="link-box" id="longLink"></div>
+        <p class="mini" id="lenNote"></p>
+        <div class="actions">
+          <button class="btn ghost slim" id="copyLong" type="button">Copy full link</button>
+          <button class="btn ghost slim" id="openLink" type="button">Preview</button>
+          <button class="btn ghost slim" id="waLink" type="button">WhatsApp</button>
+          <button class="btn slim" id="markSent" type="button">Mark as sent</button>
+        </div>
+      </section>
+
+    </div>
+
+    <div>
+
+      <section class="panel">
+        <h2>Shortener</h2>
+        <label for="bitly">Bitly token (optional)</label>
+        <input id="bitly" type="password" placeholder="Leave blank to use is.gd" autocomplete="off">
+        <p class="hint">Leave blank and it shortens with is.gd, which needs no account.</p>
+        <details class="adv">
+          <summary>Server</summary>
+          <label for="endpoint">Worker URL</label>
+          <input id="endpoint" placeholder="https://loan-api.you.workers.dev" autocomplete="off">
+          <label for="adminPass">Admin Password</label>
+          <input id="adminPass" type="password" placeholder="Enter ADMIN_PASSWORD" autocomplete="off">
+          <p class="hint">Required for generating short links and viewing receipts.</p>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>Generated links</h2>
+        <div class="list" id="linkList"></div>
+        <p class="hint" id="linkCount"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Payment documents</h2>
+        <div class="list" id="docList"></div>
+        <div class="actions">
+          <button class="btn ghost slim" id="pullServer" type="button">Refresh from server</button>
+          <button class="btn ghost slim" id="pullLocal" type="button">Scan this browser</button>
+          <button class="btn ghost slim" id="downloadAll" type="button">Download all</button>
+          <button class="btn ghost slim" id="exportJson" type="button">Export JSON</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+        <p class="hint" id="docCount">Tap "Refresh from server" to load the latest receipts.</p>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal">
+  <button class="close" id="modalClose" type="button">✕</button>
+  <img id="modalImg" alt="Receipt">
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE = 'offerd-sk.v1';
+  var API_DEFAULT = 'https://loan-api.sandmanreserach.workers.dev';
+  var $ = function (s) { return document.querySelector(s); };
+
+  var DEFAULTS = {
+    app: 'Instant Credit', logo: '', payee: '', upi: '',
+    rate: 5, bitly: '', endpoint: API_DEFAULT, adminPass: ''
+  };
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; }
+    catch (e) { return {}; }
+  }
+  var DB = load();
+  DB.cfg = Object.assign({}, DEFAULTS, DB.cfg || {});
+  if (!DB.cfg.endpoint) DB.cfg.endpoint = API_DEFAULT;
+  DB.links = Array.isArray(DB.links) ? DB.links : [];
+  DB.docs = Array.isArray(DB.docs) ? DB.docs : [];
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(DB)); }
+    catch (e) { toast('Browser storage full'); }
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function enc(o) {
+    var bytes = new TextEncoder().encode(JSON.stringify(o));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base() {
+    return location.origin + location.pathname.replace(/[^/]*$/, '');
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function initials(txt) {
+    var s = String(txt || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+    return s || 'IC';
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(function () { toast('Copied'); },
+        function () { legacyCopy(txt); });
+    } else legacyCopy(txt);
+  }
+  function legacyCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Copied'); }
+    catch (e) { toast('Copy failed'); }
+    ta.remove();
+  }
+
+  function shrink(file, max, type, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL(type || 'image/png', quality || 0.92));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('not an image'));
+      };
+      img.src = url;
+    });
+  }
+
+  function paintBrand() {
+    var name = DB.cfg.app || 'Offer Desk';
+    $('#topTitle').textContent = name;
+    document.title = name + ' · Offer Desk';
+    $('#appName').value = DB.cfg.app || '';
+    var prev = $('#logoPrev');
+    var mark = $('#mark');
+    if (DB.cfg.logo) {
+      prev.innerHTML = '<img src="' + esc(DB.cfg.logo) + '" alt="">';
+      mark.innerHTML = '<img src="' + esc(DB.cfg.logo) + '" alt="">';
+    } else {
+      prev.textContent = initials(name);
+      mark.textContent = initials(name);
+    }
+  }
+
+  $('#appName').addEventListener('input', function () {
+    DB.cfg.app = this.value.trim();
+    save();
+    paintBrand();
+  });
+
+  $('#pickLogo').addEventListener('click', function () { $('#logoFile').click(); });
+
+  $('#logoFile').addEventListener('change', async function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) { toast('Choose an image file'); return; }
+    try {
+      var url = await shrink(f, 96, 'image/png');
+      if (url.length > 6000) url = await shrink(f, 96, 'image/jpeg', 0.8);
+      DB.cfg.logo = url;
+      save();
+      paintBrand();
+      toast('Logo saved');
+    } catch (err) { toast('Could not read that image'); }
+    e.target.value = '';
+  });
+
+  $('#clearLogo').addEventListener('click', function () {
+    DB.cfg.logo = '';
+    save();
+    paintBrand();
+    toast('Logo removed');
+  });
+
+  var SETTINGS = [
+    ['#payee', 'payee'], ['#upi', 'upi'], ['#rate', 'rate'],
+    ['#bitly', 'bitly'], ['#endpoint', 'endpoint'], ['#adminPass', 'adminPass']
+  ];
+
+  SETTINGS.forEach(function (pair) {
+    var el = $(pair[0]);
+    var key = pair[1];
+    el.value = DB.cfg[key] == null ? '' : DB.cfg[key];
+    el.addEventListener('input', function () {
+      DB.cfg[key] = (el.type === 'number') ? Number(el.value) : el.value.trim();
+      save();
+    });
+  });
+
+  async function shorten(longUrl) {
+    var token = (DB.cfg.bitly || '').trim();
+    if (token) {
+      try {
+        var r = await fetch('https://api-ssl.bitly.com/v4/shorten', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token
+          },
+          body: JSON.stringify({ long_url: longUrl })
+        });
+        if (r.ok) {
+          var j = await r.json();
+          if (j.link) return { url: j.link, via: 'bitly' };
+        }
+      } catch (err) { console.warn('Bitly blocked', err); }
+    }
+    try {
+      var r2 = await fetch('https://is.gd/create.php?format=json&url=' +
+        encodeURIComponent(longUrl));
+      if (r2.ok) {
+        var j2 = await r2.json();
+        if (j2.shorturl) return { url: j2.shorturl, via: 'is.gd' };
+      }
+    } catch (err) { console.warn('is.gd failed', err); }
+    return { url: '', via: '' };
+  }
+
+  var lastLink = null;
+
+  $('#generate').addEventListener('click', async function () {
+    var name = $('#client').value.trim();
+    var amount = Number($('#amount').value);
+
+    if (!name) { toast('Enter the client name'); $('#client').focus(); return; }
+    if (!amount || amount <= 0) { toast('Enter a valid amount'); $('#amount').focus(); return; }
+    if (!DB.cfg.upi) { toast('Add your UPI ID first'); $('#upi').focus(); return; }
+    if (!DB.cfg.adminPass) { toast('Enter Admin Password under Server'); $('#adminPass').focus(); return; }
+
+    var details = $('#details').value.split('\n')
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+
+    var payload = {
+      n: name, m: amount, d: details,
+      a: DB.cfg.app || 'Instant Credit',
+      p: DB.cfg.payee || DB.cfg.app || '',
+      u: DB.cfg.upi,
+      r: Number(DB.cfg.rate) || 0
+    };
+    if (DB.cfg.logo) payload.l = DB.cfg.logo;
+    if ($('#due').value) payload.dd = $('#due').value;
+    if ($('#exp').value) payload.e = $('#exp').value;
+
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>Creating link…';
+
+    var ep = (DB.cfg.endpoint || API_DEFAULT).replace(/\/+$/, '');
+    var long = base() + '#' + enc(payload);
+    var finalShort = '';
+
+    try {
+      var resp = await fetch(ep + '/offer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Password': DB.cfg.adminPass || ''
+        },
+        body: JSON.stringify(payload)
+      });
+      var result = await resp.json();
+      if (resp.ok && result.ok && result.link) {
+        finalShort = result.link;
+      } else {
+        toast(result.error || 'Server error creating offer');
+      }
+    } catch (err) {
+      console.warn('Backend offer creation failed', err);
+      toast('Could not reach Worker; falling back');
+    }
+
+    var rec = {
+      id: uid(), n: name, m: amount, long: long, short: finalShort, t: Date.now(), sent: 0
+    };
+    DB.links.unshift(rec);
+    DB.links = DB.links.slice(0, 60);
+    save();
+    lastLink = rec;
+    showOutput(rec);
+
+    if (!rec.short) {
+      var res = await shorten(long);
+      if (res.url) {
+        rec.short = res.url;
+        save();
+        paintOutput(rec, res.via);
+      } else {
+        paintOutput(rec, '');
+      }
+    } else {
+      paintOutput(rec, 'worker');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Generate & shorten link';
+    renderLinks();
+    toast('Link ready');
+  });
+
+  function showOutput(rec) {
+    $('#out').classList.add('on');
+    paintOutput(rec, 'pending');
+    $('#longLink').textContent = rec.long;
+    $('#lenNote').textContent = 'Full link is ' + rec.long.length +
+      ' characters — that is why we shorten it.';
+    $('#out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function paintOutput(rec, via) {
+    var el = $('#shortLink');
+    var note = $('#shortNote');
+    if (via === 'pending') { el.textContent = 'shortening…'; note.textContent = ''; return; }
+    if (!rec.short) {
+      el.textContent = 'Could not shorten automatically';
+      note.textContent = 'Copy the full link below and paste it into bit.ly instead.';
+      return;
+    }
+    el.textContent = rec.short;
+    if (via === 'worker') {
+      note.textContent = 'Created database link via loan-api.';
+    } else {
+      note.textContent = via === 'bitly'
+        ? 'Shortened with your Bitly account.'
+        : 'Shortened with is.gd (free, no account).';
+    }
+  }
+
+  $('#copyShort').addEventListener('click', function () {
+    if (lastLink) copyText(lastLink.short || lastLink.long);
+  });
+  $('#copyLong').addEventListener('click', function () {
+    if (lastLink) copyText(lastLink.long);
+  });
+  $('#openLink').addEventListener('click', function () {
+    if (lastLink) window.open(lastLink.short || lastLink.long, '_blank');
+  });
+  $('#waLink').addEventListener('click', function () {
+    if (!lastLink) return;
+    var msg = 'Hi ' + lastLink.n + ', your loan details are here: ' +
+      (lastLink.short || lastLink.long);
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  });
+  $('#markSent').addEventListener('click', function () {
+    if (!lastLink) return;
+    lastLink.sent = Date.now();
+    save();
+    renderLinks();
+    toast('Marked as sent');
+  });
+
+  function renderLinks() {
+    var host = $('#linkList');
+    if (!DB.links.length) {
+      host.innerHTML = '<p class="empty">No links yet. Fill the form above.</p>';
+      $('#linkCount').textContent = '';
+      return;
+    }
+    host.innerHTML = DB.links.map(function (l) {
+      var when = new Date(l.t).toLocaleString('en-IN', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+      });
+      return '<div class="item">' +
+        '<div class="head"><div class="nm">' + esc(l.n) + '</div>' +
+        '<div class="am">₹' + Number(l.m).toLocaleString('en-IN') + '</div></div>' +
+        '<div class="meta">' + esc(when) + ' · ' +
+          (l.short ? esc(l.short) : 'not shortened') + '</div>' +
+        '<div class="btns">' +
+          '<span class="tag ' + (l.sent ? 'sent">Sent' : 'new">Not sent') + '</span>' +
+          '<button class="btn ghost slim" data-act="copy" data-id="' + l.id + '">Copy</button>' +
+          '<button class="btn ghost slim" data-act="open" data-id="' + l.id + '">Open</button>' +
+          '<button class="btn ghost slim" data-act="wa" data-id="' + l.id + '">WhatsApp</button>' +
+          '<button class="btn ghost slim" data-act="del" data-id="' + l.id + '">✕</button>' +
+        '</div></div>';
+    }).join('');
+    $('#linkCount').textContent = DB.links.length + ' link' +
+      (DB.links.length === 1 ? '' : 's') + ' stored in this browser.';
+  }
+
+  $('#linkList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var rec = DB.links.find(function (l) { return l.id === b.dataset.id; });
+    if (!rec) return;
+    if (b.dataset.act === 'copy') copyText(rec.short || rec.long);
+    else if (b.dataset.act === 'open') window.open(rec.short || rec.long, '_blank');
+    else if (b.dataset.act === 'wa') {
+      window.open('https://wa.me/?text=' + encodeURIComponent(
+        'Hi ' + rec.n + ', your loan details are here: ' + (rec.short || rec.long)), '_blank');
+      rec.sent = Date.now();
+      save();
+      renderLinks();
+    } else if (b.dataset.act === 'del') {
+      DB.links = DB.links.filter(function (l) { return l.id !== rec.id; });
+      save();
+      renderLinks();
+    }
+  });
+
+  function fmtDate(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    return d.toLocaleString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function renderDocs() {
+    var host = $('#docList');
+    if (!DB.docs.length) {
+      host.innerHTML = '<p class="empty">No receipts yet.</p>';
+      $('#docCount').textContent = 'Tap "Refresh from server" to load the latest receipts.';
+      return;
+    }
+    host.innerHTML = DB.docs.map(function (d, i) {
+      var src = d.image || d.url || '';
+      return '<div class="doc">' +
+        '<img class="thumb" src="' + esc(src) + '" alt="" data-view="' + i + '">' +
+        '<div class="body"><div class="nm">' + esc(d.client || 'Unknown client') + '</div>' +
+          '<div class="meta">UTR ' + esc(d.utr || '—') + ' · ₹' +
+            Number(d.amount || 0).toLocaleString('en-IN') + '</div>' +
+          '<div class="meta">' + esc(fmtDate(d.at)) + '</div></div>' +
+        '<div class="btns">' +
+          '<button class="btn ghost slim" data-dl="' + i + '">Save</button>' +
+          '<button class="btn ghost slim" data-drop="' + i + '">✕</button>' +
+        '</div></div>';
+    }).join('');
+    $('#docCount').textContent = DB.docs.length + ' receipt' +
+      (DB.docs.length === 1 ? '' : 's') + ' loaded.';
+  }
+
+  $('#docList').addEventListener('click', function (e) {
+    var view = e.target.closest('[data-view]');
+    if (view) {
+      var rec = DB.docs[Number(view.dataset.view)];
+      if (!rec) return;
+      $('#modalImg').src = rec.image || rec.url || '';
+      $('#modal').classList.add('on');
+      return;
+    }
+    var dl = e.target.closest('[data-dl]');
+    if (dl) {
+      var d = DB.docs[Number(dl.dataset.dl)];
+      if (!d) return;
+      if (d.image) saveFile(d.image, fileName(d));
+      else if (d.url) downloadRemote(d.url, fileName(d));
+      return;
+    }
+    var drop = e.target.closest('[data-drop]');
+    if (drop) {
+      DB.docs.splice(Number(drop.dataset.drop), 1);
+      save();
+      renderDocs();
+    }
+  });
+
+  function fileName(d) {
+    var who = String(d.client || 'receipt').replace(/[^A-Za-z0-9]+/g, '-');
+    return who + '-' + (d.utr || Date.now()) + '.jpg';
+  }
+
+  function saveFile(url, name) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function downloadRemote(url, name) {
+    try {
+      var r = await fetch(url);
+      if (!r.ok) throw new Error('bad status');
+      var blob = await r.blob();
+      var obj = URL.createObjectURL(blob);
+      saveFile(obj, name);
+      setTimeout(function () { URL.revokeObjectURL(obj); }, 4000);
+    } catch (e) {
+      toast('Could not download — opening instead');
+      window.open(url, '_blank');
+    }
+  }
+
+  $('#downloadAll').addEventListener('click', function () {
+    if (!DB.docs.length) { toast('Nothing to download'); return; }
+    DB.docs.forEach(function (d, i) {
+      setTimeout(function () {
+        if (d.image) saveFile(d.image, fileName(d));
+        else if (d.url) downloadRemote(d.url, fileName(d));
+      }, i * 500);
+    });
+    toast('Downloading ' + DB.docs.length + ' file(s)');
+  });
+
+  function mergeDocs(list) {
+    var added = 0;
+    list.forEach(function (d) {
+      if (!d || (!d.image && !d.url)) return;
+      var dup = DB.docs.some(function (x) {
+        return (d.url && x.url === d.url) ||
+          (!d.url && x.at === d.at && x.utr === d.utr && x.client === d.client);
+      });
+      if (!dup) { DB.docs.push(d); added++; }
+    });
+    if (added) {
+      DB.docs.sort(function (a, b) { return (a.at || '') < (b.at || '') ? 1 : -1; });
+      save();
+      renderDocs();
+    }
+    return added;
+  }
+
+  $('#pullServer').addEventListener('click', async function () {
+    if (!DB.cfg.adminPass) {
+      toast('Enter Admin Password under Server first');
+      return;
+    }
+    var ep = (DB.cfg.endpoint || API_DEFAULT).replace(/\/+$/, '');
+    var btn = this;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span>Loading…';
+    try {
+      var r = await fetch(ep + '/list', {
+        headers: {
+          'X-Admin-Password': DB.cfg.adminPass || ''
+        }
+      });
+      var j = await r.json();
+      if (!j || !j.ok) throw new Error(j.error || 'server said no');
+      var added = mergeDocs(j.items || []);
+      toast(added ? added + ' new receipt(s) loaded'
+        : 'Up to date — ' + (j.items || []).length + ' on server');
+    } catch (e) {
+      console.warn(e);
+      toast(e.message === 'admin login required' ? 'Wrong Admin Password' : 'Could not reach the server');
+    }
+    btn.disabled = false;
+    btn.textContent = 'Refresh from server';
+  });
+
+  $('#pullLocal').addEventListener('click', function () {
+    var found = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k || k.indexOf('proof:') !== 0) continue;
+      try {
+        var rec = JSON.parse(localStorage.getItem(k));
+        if (rec && rec.image) found.push(rec);
+      } catch (e) { /* skip */ }
+    }
+    var added = mergeDocs(found);
+    toast(added ? added + ' receipt(s) imported' : 'No new local receipts');
+  });
+
+  $('#exportJson').addEventListener('click', function () {
+    if (!DB.docs.length) { toast('Nothing to export'); return; }
+    var blob = new Blob([JSON.stringify(DB.docs, null, 2)], { type: 'application/json' });
+    var obj = URL.createObjectURL(blob);
+    saveFile(obj, 'receipts-' + new Date().toISOString().slice(0, 10) + '.json');
+    setTimeout(function () { URL.revokeObjectURL(obj); }, 4000);
+  });
+
+  $('#modalClose').addEventListener('click', function () {
+    $('#modal').classList.remove('on');
+    $('#modalImg').removeAttribute('src');
+  });
+  $('#modal').addEventListener('click', function (e) {
+    if (e.target === this) {
+      this.classList.remove('on');
+      $('#modalImg').removeAttribute('src');
+    }
+  });
+
+  $('#resetAll').addEventListener('click', function () {
+    if (!confirm('Wipe branding, links and receipts from this browser?')) return;
+    localStorage.removeItem(STORE);
+    location.reload();
+  });
+
+  paintBrand();
+  renderLinks();
+  renderDocs();
+})();
+</script>
+</body>
+</html>
