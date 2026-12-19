@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payment Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f1;
+    --card:#ffffff;
+    --ink:#162436;
+    --muted:#64748b;
+    --line:#e6ecf0;
+
+    --green:#28b463;
+    --green-deep:#1e8449;
+    --green-soft:#e8f8ef;
+
+    --blue:#2558a8;
+    --blue-deep:#1b4382;
+    --blue-soft:#eaf1fb;
+
+    --gold:#d99a1e;
+    --gold-deep:#b87f12;
+    --gold-soft:#fdf5e3;
+
+    --danger:#d64545;
+    --danger-bg:#fdeeee;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    padding:0 0 40px;
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+
+  .shell{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    background:#f7f9f8;
+    box-shadow:0 16px 48px rgba(22,36,54,.08);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ── Top Emerald Header (Post-OTP & General) ── */
+  .topbar{
+    background:linear-gradient(135deg, var(--green) 0%, #20a357 100%);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 18px;
+  }
+  .topbar.hidden{display:none}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{
+    width:36px;height:36px;border-radius:11px;
+    background:rgba(255,255,255,.22);
+    border:1px solid rgba(255,255,255,.35);
+    color:#fff;
+    display:grid;place-items:center;
+    font-weight:800;font-size:13px;overflow:hidden;flex:0 0 auto;
+    letter-spacing:.02em;
+  }
+  .logo img{width:100%;height:100%;object-fit:cover}
+  .brand-name{font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .brand-sub{font-size:11px;opacity:.88;font-weight:500}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;
+    background:rgba(255,255,255,.22);color:#fff;
+    border:1px solid rgba(255,255,255,.35);
+  }
+  .pill.warn{background:var(--gold);color:#fff;border-color:rgba(255,255,255,.25)}
+  .pill.danger{background:var(--danger);color:#fff;border-color:rgba(255,255,255,.25)}
+  .pill.neutral{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.3)}
+
+  main{flex:1}
+  .pad{padding:16px}
+
+  /* ── Cards ── */
+  .card{
+    background:var(--card);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(22,36,54,.05);
+    border:1px solid rgba(22,36,54,.04);
+  }
+
+  /* ── Login / OTP Gate (Inspired by Onboarding Screen in 4031454.png) ── */
+  .otp-screen{
+    background:#fff;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  .otp-hero{
+    position:relative;
+    background:linear-gradient(155deg, #2ecc71 0%, #24a45a 58%, #1c8549 100%);
+    padding:22px 20px 0;
+    color:#fff;
+    overflow:hidden;
+    border-bottom-left-radius:30px;
+    border-bottom-right-radius:30px;
+    box-shadow:0 10px 26px rgba(36,164,90,.22);
+  }
+  .otp-hero-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+    z-index:2;
+    margin-bottom:8px;
+  }
+  .hero-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .hero-logo{
+    width:38px;height:38px;border-radius:12px;
+    background:rgba(255,255,255,.22);
+    border:1px solid rgba(255,255,255,.38);
+    display:grid;place-items:center;
+    font-weight:800;font-size:13px;color:#fff;overflow:hidden;
+  }
+  .hero-logo img{width:100%;height:100%;object-fit:cover}
+  .hero-brand-name{
+    font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  }
+  .hero-art{
+    width:100%;
+    display:block;
+    margin:4px auto -2px;
+    position:relative;
+    z-index:1;
+  }
+  .hero-tag{
+    position:relative;
+    z-index:2;
+    margin-top:4px;
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:700;
+    opacity:.9;
+  }
+
+  .otp-body{
+    padding:26px 24px 28px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  .otp-body h1{
+    font-size:24px;
+    font-weight:800;
+    color:var(--green);
+    letter-spacing:-.02em;
+    margin-bottom:6px;
+    text-align:center;
+  }
+  .otp-body .sub{
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.5;
+    text-align:center;
+    margin-bottom:22px;
+  }
+
+  .underline-label{
+    display:block;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin:10px 0 4px;
+  }
+  .underline-input{
+    width:100%;
+    border:0;
+    border-bottom:2px solid var(--line);
+    border-radius:0;
+    padding:10px 2px;
+    font:inherit;
+    font-size:16px;
+    font-weight:700;
+    color:var(--ink);
+    background:transparent;
+    outline:none;
+    letter-spacing:.04em;
+    transition:border-color .18s;
+  }
+  .underline-input:focus{border-bottom-color:var(--green)}
+  .underline-input::placeholder{color:#94a3b8;font-weight:500;letter-spacing:0}
+
+  .btn-pill{
+    width:100%;
+    border:0;
+    border-radius:999px;
+    padding:14px 20px;
+    background:linear-gradient(135deg, #e5a928 0%, var(--gold) 100%);
+    color:#fff;
+    font:inherit;
+    font-size:14.5px;
+    font-weight:800;
+    letter-spacing:.03em;
+    cursor:pointer;
+    margin-top:20px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    box-shadow:0 8px 20px rgba(217,154,30,.32);
+    transition:transform .12s, box-shadow .15s, opacity .15s;
+    text-decoration:none;
+  }
+  .btn-pill:hover{box-shadow:0 10px 24px rgba(217,154,30,.4)}
+  .btn-pill:active{transform:scale(.98)}
+  .btn-pill:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+
+  .btn-pill.blue{
+    background:linear-gradient(135deg, #2d67c2 0%, var(--blue) 100%);
+    box-shadow:0 8px 20px rgba(37,88,168,.26);
+  }
+  .btn-pill.green{
+    background:linear-gradient(135deg, #2ecc71 0%, var(--green) 100%);
+    box-shadow:0 8px 20px rgba(40,180,99,.26);
+  }
+
+  .otp-dots{
+    display:flex;
+    justify-content:center;
+    gap:7px;
+    margin-top:auto;
+    padding-top:22px;
+  }
+  .otp-dots span{
+    width:8px;height:8px;border-radius:999px;background:#cbd5e1;
+    transition:all .2s;
+  }
+  .otp-dots span.active{
+    width:22px;background:var(--green);
+  }
+
+  .otp-row{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:8px;
+    margin:10px 0 4px;
+  }
+  .otp-box{
+    height:48px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:#f8fafc;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    color:var(--blue);
+    transition:border-color .15s,background .15s,transform .15s;
+  }
+  .otp-box.filled{
+    border-color:var(--green);
+    background:var(--green-soft);
+    color:var(--green-deep);
+    transform:translateY(-1px);
+  }
+  .otp-hint{
+    font-size:12px;
+    color:var(--green-deep);
+    margin-top:10px;
+    font-weight:600;
+    text-align:center;
+  }
+
+  /* ── Post-OTP Dashboard Split Cards (4031454.png style) ── */
+  .split-card{
+    display:flex;
+    background:#fff;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(22,36,54,.06);
+  }
+  .split-main{
+    flex:1;
+    padding:18px 18px 18px 20px;
+  }
+  .split-eyebrow{
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin-bottom:6px;
+  }
+  .split-amount{
+    font-size:34px;
+    font-weight:800;
+    letter-spacing:-.03em;
+    color:var(--green);
+    line-height:1.1;
+    font-variant-numeric:tabular-nums;
+  }
+  .split-client{
+    margin-top:6px;
+    font-size:12.5px;
+    color:var(--muted);
+    font-weight:500;
+  }
+  .split-client strong{color:var(--ink);font-weight:700}
+  .split-tab{
+    width:92px;
+    background:linear-gradient(165deg, var(--blue) 0%, var(--blue-deep) 100%);
+    color:#fff;
+    padding:14px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:4px;
+  }
+  .split-tab.gold{
+    background:linear-gradient(165deg, #e5a928 0%, var(--gold-deep) 100%);
+  }
+  .split-tab .tab-label{
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    opacity:.88;
+  }
+  .split-tab .tab-val{
+    font-size:13px;
+    font-weight:800;
+    line-height:1.2;
+  }
+
+  .markup-note{
+    margin-top:10px;
+    display:inline-block;
+    font-size:11.5px;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:8px;
+    background:var(--gold-soft);
+    color:var(--gold-deep);
+    border:1px solid #f5d897;
+  }
+
+  /* ── Blue Net Banner Card ── */
+  .blue-summary{
+    background:linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
+    color:#fff;
+    border-radius:20px;
+    padding:18px 20px;
+    margin-bottom:14px;
+    box-shadow:0 10px 24px rgba(37,88,168,.24);
+  }
+  .blue-summary .section-title{color:rgba(255,255,255,.78);margin-bottom:10px}
+  .blue-summary .row{border-bottom:1px solid rgba(255,255,255,.15);padding:9px 0}
+  .blue-summary .row:last-child{border-bottom:0;padding-bottom:0}
+  .blue-summary .row .k{color:rgba(255,255,255,.78);font-weight:500}
+  .blue-summary .row .v{color:#fff;font-weight:700}
+
+  .section-title{
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin-bottom:12px;
+  }
+  .row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;
+  }
+  .row:last-child{border-bottom:0;padding-bottom:0}
+  .row .k{color:var(--muted);flex:0 0 auto}
+  .row .v{font-weight:700;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}
+
+  /* ── UPI Virtual Card Style (4031454.png Card Center) ── */
+  .upi-card{
+    background:linear-gradient(135deg, #e5a928 0%, var(--gold) 60%, #c98612 100%);
+    color:#fff;
+    border-radius:16px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:12px;
+    box-shadow:0 8px 18px rgba(217,154,30,.24);
+  }
+  .upi-card-label{
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    opacity:.9;
+    margin-bottom:2px;
+  }
+  .upi-id{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13.5px;
+    font-weight:700;
+    color:#fff;
+    word-break:break-all;
+  }
+  .copy-btn{
+    border:1px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.22);
+    color:#fff;
+    font:inherit;
+    font-size:11.5px;
+    font-weight:800;
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    flex:0 0 auto;
+    transition:background .15s;
+  }
+  .copy-btn:hover{background:rgba(255,255,255,.34)}
+
+  /* ── Payment App Rows (4031454.png Payment list icons) ── */
+  .upi-apps{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:9px;
+    margin-top:8px;
+  }
+  .app-btn{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:12px 6px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    text-decoration:none;
+    font-size:11.5px;
+    font-weight:700;
+    box-shadow:0 4px 12px rgba(22,36,54,.04);
+    transition:transform .12s,border-color .15s;
+  }
+  .app-btn:hover{border-color:var(--green)}
+  .app-btn:active{transform:scale(.96)}
+  .app-icon{
+    width:36px;height:36px;border-radius:12px;
+    display:grid;place-items:center;
+    font-size:11px;font-weight:800;letter-spacing:-.02em;
+  }
+  .app-icon.gpay{background:var(--blue-soft);color:var(--blue)}
+  .app-icon.paytm{background:var(--green-soft);color:var(--green-deep)}
+  .app-icon.phonepe{background:var(--gold-soft);color:var(--gold-deep)}
+
+  /* ── Standard Form Inputs (Upload Card) ── */
+  label{display:block;font-size:11.5px;font-weight:700;color:var(--ink);margin:12px 0 5px}
+  input[type="text"],input[type="number"]{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;
+    padding:11px 13px;font:inherit;font-size:14px;background:#f8fafc;outline:none;
+    transition:border-color .15s,background .15s;
+  }
+  input[type="text"]:focus,input[type="number"]:focus{
+    border-color:var(--green);background:#fff;
+  }
+
+  .drop{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;text-align:center;
+    border:1.5px dashed #b6c4cf;border-radius:16px;
+    padding:18px 12px;background:var(--green-soft);cursor:pointer;margin-top:6px;
+    transition:border-color .15s,background .15s;
+  }
+  .drop:hover{border-color:var(--green);background:#dcf5e6}
+  .drop strong{font-size:13px;color:var(--green-deep);font-weight:700}
+  .drop span{font-size:11.5px;color:var(--muted)}
+  .preview{
+    display:none;margin-top:10px;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);max-height:190px;object-fit:cover;width:100%;
+  }
+  .preview.on{display:block}
+
+  .state{text-align:center;padding:42px 20px}
+  .state h1{font-size:19px;font-weight:800;margin-bottom:6px;letter-spacing:-.02em;color:var(--ink)}
+  .state p{font-size:13.5px;color:var(--muted);line-height:1.5}
+
+  .icon-circle{
+    width:54px;height:54px;border-radius:999px;margin:0 auto 14px;
+    display:grid;place-items:center;background:var(--green-soft);color:var(--green);
+  }
+  .icon-circle.err{background:var(--danger-bg);color:var(--danger)}
+
+  .foot{
+    text-align:center;font-size:11px;color:#8c9aaa;padding:8px 16px 18px;line-height:1.5;
+  }
+  .spin{
+    display:inline-block;width:14px;height:14px;
+    border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    border-radius:50%;animation:sp .7s linear infinite;
+  }
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+    background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:all .2s;z-index:99;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="logo" id="logo">IC</div>
+      <div>
+        <div class="brand-name" id="appName">Payment Portal</div>
+        <div class="brand-sub">Official summary &amp; receipt upload</div>
+      </div>
+    </div>
+    <span class="pill" id="statusPill">Checking</span>
+  </header>
+
+  <main id="app">
+    <div class="pad">
+      <div class="card state">
+        <h1>Loading your details…</h1>
+        <p>Please wait a moment.</p>
+      </div>
+    </div>
+  </main>
+
+  <p class="foot" id="footNote">Please verify the payee name and amount before paying.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://loan-api.sandmanreserach.workers.dev';
+  var $ = function (s) { return document.querySelector(s); };
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function fmtMoney(n) {
+    return '₹' + Number(n || 0).toLocaleString('en-IN', {
+      minimumFractionDigits: Number(n) % 1 ? 2 : 0,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function fmtDate(ymd) {
+    if (!ymd) return '';
+    var d = new Date(ymd + 'T00:00:00');
+    if (isNaN(d.getTime())) return ymd;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function initials(txt) {
+    var s = String(txt || '').replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
+    return s || 'IC';
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(
+        function () { toast('UPI ID copied'); },
+        function () { fallbackCopy(txt); }
+      );
+    } else fallbackCopy(txt);
+  }
+
+  function fallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('UPI ID copied'); }
+    catch (e) { toast('Copy failed'); }
+    ta.remove();
+  }
+
+  function decodeFallback(hash) {
+    try {
+      var b64 = hash.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showError(title, msg, pillText) {
+    $('#topbar').classList.remove('hidden');
+    var p = $('#statusPill');
+    p.textContent = pillText || 'Unavailable';
+    p.className = 'pill danger';
+    $('#app').innerHTML =
+      '<div class="pad">' +
+        '<div class="card state">' +
+          '<div class="icon-circle err">' +
+            '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+              '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>' +
+            '</svg>' +
+          '</div>' +
+          '<h1>' + esc(title) + '</h1>' +
+          '<p>' + esc(msg) + '</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var max = 1400;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not read image'));
+      };
+      img.src = url;
+    });
+  }
+
+  function setBrandHeader(o) {
+    var brand = o.a || 'Instant Credit';
+    $('#appName').textContent = brand;
+    document.title = brand + ' · Payment Summary';
+    var logoEl = $('#logo');
+    if (o.l) logoEl.innerHTML = '<img src="' + esc(o.l) + '" alt="">';
+    else logoEl.textContent = initials(brand);
+  }
+
+  /* Custom flat-gradient vector illustration of Udayagiri Caves rock-cut facade */
+  function udayagiriSvg() {
+    return (
+      '<svg class="hero-art" viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="rockMain" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#1e4f96"/>' +
+            '<stop offset="100%" stop-color="#14376b"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="rockMid" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#2864b5" stop-opacity="0.9"/>' +
+            '<stop offset="100%" stop-color="#1b4382" stop-opacity="0.95"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="goldGlow" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#f2c14e"/>' +
+            '<stop offset="100%" stop-color="#d99a1e"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="ringFade" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#1b4382" stop-opacity="0.28"/>' +
+            '<stop offset="100%" stop-color="#1b4382" stop-opacity="0.04"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+
+        '<!-- Subtle geometric arcs echoing 4031454.png -->' +
+        '<circle cx="320" cy="40" r="64" fill="none" stroke="url(#ringFade)" stroke-width="18"/>' +
+        '<circle cx="65" cy="24" r="34" fill="none" stroke="url(#ringFade)" stroke-width="10"/>' +
+
+        '<!-- Distant sandstone cliff ridge -->' +
+        '<path d="M0 185 L0 118 L34 102 L72 96 L112 72 L160 66 L220 58 L272 68 L318 82 L352 98 L380 112 L380 185 Z" fill="#1f539c" opacity="0.55"/>' +
+
+        '<!-- Main rock-cut escarpment of Udayagiri Caves -->' +
+        '<path d="M18 185 L26 122 L56 96 L94 82 L134 74 L246 74 L286 84 L322 100 L356 126 L364 185 Z" fill="url(#rockMain)"/>' +
+
+        '<!-- Stratified rock-cut bands -->' +
+        '<path d="M36 116 H344" stroke="#3c7dd1" stroke-width="1.5" opacity="0.35"/>' +
+        '<path d="M46 98 H332" stroke="#3c7dd1" stroke-width="1.2" opacity="0.28"/>' +
+
+        '<!-- Overhanging cornice / carved rock eaves -->' +
+        '<path d="M98 106 L282 106 L274 114 L106 114 Z" fill="#2c6cc2"/>' +
+        '<path d="M108 114 H272 V119 H108 Z" fill="url(#goldGlow)" opacity="0.85"/>' +
+
+        '<!-- Left secondary rock-cut niche (Varaha / shrine recess) -->' +
+        '<rect x="52" y="132" width="44" height="53" rx="6" fill="#0d254a"/>' +
+        '<path d="M62 185 V148 Q74 136 86 148 V185 Z" fill="#183e78"/>' +
+        '<circle cx="74" cy="156" r="6" fill="url(#goldGlow)" opacity="0.9"/>' +
+
+        '<!-- Right secondary rock-cut niche -->' +
+        '<rect x="284" y="132" width="44" height="53" rx="6" fill="#0d254a"/>' +
+        '<path d="M294 185 V148 Q306 136 318 148 V185 Z" fill="#183e78"/>' +
+        '<rect x="301" y="152" width="10" height="16" rx="2" fill="url(#goldGlow)" opacity="0.85"/>' +
+
+        '<!-- Central rock-cut sanctum doorway & recessed portico -->' +
+        '<rect x="114" y="119" width="152" height="66" fill="#0f2952"/>' +
+        '<rect x="158" y="134" width="64" height="51" fill="#081730"/>' +
+        '<path d="M154 134 H226 V128 H154 Z" fill="url(#goldGlow)"/>' +
+
+        '<!-- Four carved Gupta-era pilasters/pillars -->' +
+        '<rect x="118" y="119" width="14" height="66" fill="url(#rockMid)"/>' +
+        '<rect x="114" y="119" width="22" height="8" rx="1" fill="#3a7ad4"/>' +
+        '<rect x="114" y="177" width="22" height="8" fill="#163a70"/>' +
+
+        '<rect x="142" y="122" width="12" height="63" fill="url(#rockMid)"/>' +
+        '<rect x="139" y="122" width="18" height="7" rx="1" fill="#3a7ad4"/>' +
+        '<rect x="139" y="177" width="18" height="8" fill="#163a70"/>' +
+
+        '<rect x="226" y="122" width="12" height="63" fill="url(#rockMid)"/>' +
+        '<rect x="223" y="122" width="18" height="7" rx="1" fill="#3a7ad4"/>' +
+        '<rect x="223" y="177" width="18" height="8" fill="#163a70"/>' +
+
+        '<rect x="248" y="119" width="14" height="66" fill="url(#rockMid)"/>' +
+        '<rect x="244" y="119" width="22" height="8" rx="1" fill="#3a7ad4"/>' +
+        '<rect x="244" y="177" width="22" height="8" fill="#163a70"/>' +
+
+        '<!-- Warm sanctum inner glow -->' +
+        '<ellipse cx="190" cy="176" rx="22" ry="9" fill="#e5a928" opacity="0.28"/>' +
+        '<rect x="176" y="148" width="28" height="37" rx="14" fill="url(#goldGlow)" opacity="0.16"/>' +
+
+        '<!-- Stepped stone plinth base -->' +
+        '<rect x="0" y="180" width="380" height="5" fill="#123160"/>' +
+      '</svg>'
+    );
+  }
+
+  function renderOtpGate(o) {
+    setBrandHeader(o);
+    var brand = o.a || 'Instant Credit';
+    var logoHtml = o.l
+      ? '<img src="' + esc(o.l) + '" alt="">'
+      : esc(initials(brand));
+
+    /* Hide standard topbar on the full-bleed onboarding/OTP screen */
+    $('#topbar').classList.add('hidden');
+    $('#footNote').style.display = 'none';
+
+    $('#app').innerHTML =
+      '<div class="otp-screen">' +
+        '<section class="otp-hero">' +
+          '<div class="otp-hero-top">' +
+            '<div class="hero-brand">' +
+              '<div class="hero-logo">' + logoHtml + '</div>' +
+              '<span class="hero-brand-name">' + esc(brand) + '</span>' +
+            '</div>' +
+            '<span class="pill neutral">Step 1</span>' +
+          '</div>' +
+          '<div class="hero-tag">Secure Verification</div>' +
+          udayagiriSvg() +
+        '</section>' +
+
+        '<section class="otp-body">' +
+          '<h1>Welcome Back</h1>' +
+          '<p class="sub">Enter your mobile number to receive a one-time passcode and unlock your payment summary.</p>' +
+
+          '<label class="underline-label" for="phone">Mobile Number</label>' +
+          '<input class="underline-input" id="phone" type="tel" inputmode="numeric" maxlength="15" placeholder="98765 43210" autocomplete="tel">' +
+
+          '<button class="btn-pill" id="sendOtp" type="button">Send OTP</button>' +
+
+          '<div id="otpArea" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)">' +
+            '<div class="underline-label" style="text-align:center;margin-bottom:8px">One-Time Passcode</div>' +
+            '<div class="otp-row" id="otpRow">' +
+              '<div class="otp-box"></div>' +
+              '<div class="otp-box"></div>' +
+              '<div class="otp-box"></div>' +
+              '<div class="otp-box"></div>' +
+              '<div class="otp-box"></div>' +
+              '<div class="otp-box"></div>' +
+            '</div>' +
+            '<p class="otp-hint" id="otpHint">Sending OTP…</p>' +
+            '<button class="btn-pill blue" id="verifyOtp" type="button" disabled>Verify &amp; Continue</button>' +
+          '</div>' +
+
+          '<div class="otp-dots">' +
+            '<span class="active" id="dot1"></span>' +
+            '<span id="dot2"></span>' +
+            '<span></span>' +
+          '</div>' +
+        '</section>' +
+      '</div>';
+
+    $('#sendOtp').addEventListener('click', function () {
+      var phone = ($('#phone').value || '').replace(/\D/g, '');
+      if (phone.length < 8) {
+        toast('Enter a valid mobile number');
+        $('#phone').focus();
+        return;
+      }
+
+      var sendBtn = this;
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span class="spin"></span>Sending…';
+      $('#phone').disabled = true;
+
+      var otpArea = $('#otpArea');
+      var verifyBtn = $('#verifyOtp');
+      var hint = $('#otpHint');
+      var boxes = Array.prototype.slice.call(document.querySelectorAll('#otpRow .otp-box'));
+      var code = String(Math.floor(100000 + Math.random() * 900000));
+
+      setTimeout(function () {
+        sendBtn.style.display = 'none';
+        otpArea.style.display = 'block';
+        $('#dot1').classList.remove('active');
+        $('#dot2').classList.add('active');
+        hint.textContent = 'Demo OTP sent to ' + phone + ' — auto-filling…';
+
+        code.split('').forEach(function (digit, idx) {
+          setTimeout(function () {
+            boxes[idx].textContent = digit;
+            boxes[idx].classList.add('filled');
+            if (idx === boxes.length - 1) {
+              hint.textContent = 'OTP verified. Tap Verify & Continue.';
+              verifyBtn.disabled = false;
+            }
+          }, 240 * (idx + 1));
+        });
+      }, 420);
+
+      verifyBtn.addEventListener('click', function () {
+        verifyBtn.disabled = true;
+        verifyBtn.innerHTML = '<span class="spin"></span>Verifying…';
+        setTimeout(function () {
+          renderOffer(o);
+        }, 400);
+      });
+    });
+  }
+
+  function renderOffer(o) {
+    setBrandHeader(o);
+    $('#topbar').classList.remove('hidden');
+    $('#footNote').style.display = '';
+    var brand = o.a || 'Instant Credit';
+
+    var baseAmt = Number(o.m) || 0;
+    var rate = Math.max(0, Number(o.r) || 0);
+    var overdueWeeks = 0;
+    var totalAmt = baseAmt;
+
+    if (o.dd) {
+      var due = new Date(o.dd + 'T23:59:59');
+      var now = new Date();
+      if (!isNaN(due.getTime()) && now > due) {
+        overdueWeeks = Math.ceil((now - due) / (7 * 24 * 60 * 60 * 1000));
+        if (rate > 0) {
+          totalAmt = Math.round(baseAmt * (1 + (rate / 100) * overdueWeeks) * 100) / 100;
+        }
+      }
+    }
+
+    var pill = $('#statusPill');
+    var tabClass = 'split-tab';
+    var tabLabel = 'Status';
+    var tabVal = 'Active';
+
+    if (overdueWeeks > 0) {
+      pill.textContent = 'Past Due';
+      pill.className = 'pill warn';
+      tabClass = 'split-tab gold';
+      tabLabel = 'Overdue';
+      tabVal = overdueWeeks + ' wk';
+    } else {
+      pill.textContent = 'Active';
+      pill.className = 'pill';
+    }
+
+    var detailRows = '';
+    if (o.dd) {
+      detailRows += '<div class="row"><span class="k">Due date</span><span class="v">' + esc(fmtDate(o.dd)) + '</span></div>';
+    }
+    if (o.e) {
+      detailRows += '<div class="row"><span class="k">Link expires</span><span class="v">' + esc(fmtDate(o.e)) + '</span></div>';
+    }
+    if (Array.isArray(o.d)) {
+      o.d.forEach(function (line) {
+        var idx = line.indexOf(':');
+        if (idx > 0) {
+          var k = line.slice(0, idx).trim();
+          var v = line.slice(idx + 1).trim();
+          detailRows += '<div class="row"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span></div>';
+        } else if (line.trim()) {
+          detailRows += '<div class="row"><span class="k">Note</span><span class="v">' + esc(line.trim()) + '</span></div>';
+        }
+      });
+    }
+    if (!detailRows) {
+      detailRows = '<div class="row"><span class="k">Base amount</span><span class="v">' + fmtMoney(baseAmt) + '</span></div>';
+    }
+
+    var markupHtml = '';
+    if (overdueWeeks > 0 && rate > 0) {
+      markupHtml = '<div class="markup-note">' +
+        'Base ' + fmtMoney(baseAmt) + ' + ' + rate + '%/wk × ' + overdueWeeks + ' wk' +
+      '</div>';
+    }
+
+    var payee = o.p || brand;
+    var upiParams = 'pa=' + encodeURIComponent(o.u) +
+      '&pn=' + encodeURIComponent(payee) +
+      '&am=' + encodeURIComponent(totalAmt) +
+      '&cu=INR';
+
+    var gpayHref = 'tez://upi/pay?' + upiParams;
+    var paytmHref = 'paytmmp://pay?' + upiParams;
+    var phonepeHref = 'phonepe://pay?' + upiParams;
+    var upiHref = 'upi://pay?' + upiParams;
+
+    $('#app').innerHTML =
+      '<div class="pad">' +
+        '<!-- Split Amount Card (matches 4031454.png Finance cards) -->' +
+        '<section class="split-card">' +
+          '<div class="split-main">' +
+            '<div class="split-eyebrow">Amount Payable</div>' +
+            '<div class="split-amount">' + fmtMoney(totalAmt) + '</div>' +
+            '<div class="split-client">For <strong>' + esc(o.n || 'Client') + '</strong></div>' +
+            markupHtml +
+          '</div>' +
+          '<div class="' + tabClass + '">' +
+            '<div class="tab-label">' + tabLabel + '</div>' +
+            '<div class="tab-val">' + tabVal + '</div>' +
+          '</div>' +
+        '</section>' +
+
+        '<!-- Deep Cobalt Summary Card (matches 4031454.png Net Income block) -->' +
+        '<section class="blue-summary">' +
+          '<div class="section-title">Summary</div>' +
+          detailRows +
+        '</section>' +
+
+        '<!-- Pay via UPI (Amber Card + Icon Payment Rows) -->' +
+        '<section class="card">' +
+          '<div class="section-title">Pay via UPI</div>' +
+          '<div class="upi-card">' +
+            '<div>' +
+              '<div class="upi-card-label">' + esc(payee) + '</div>' +
+              '<div class="upi-id" id="upiText">' + esc(o.u) + '</div>' +
+            '</div>' +
+            '<button class="copy-btn" id="copyUpi" type="button">Copy</button>' +
+          '</div>' +
+          '<div class="upi-apps">' +
+            '<a class="app-btn" href="' + esc(gpayHref) + '">' +
+              '<span class="app-icon gpay">GPay</span>' +
+              '<span>Google Pay</span>' +
+            '</a>' +
+            '<a class="app-btn" href="' + esc(paytmHref) + '">' +
+              '<span class="app-icon paytm">Paytm</span>' +
+              '<span>Paytm</span>' +
+            '</a>' +
+            '<a class="app-btn" href="' + esc(phonepeHref) + '">' +
+              '<span class="app-icon phonepe">Pe</span>' +
+              '<span>PhonePe</span>' +
+            '</a>' +
+          '</div>' +
+          '<a class="btn-pill blue" href="' + esc(upiHref) + '">Open Any UPI App</a>' +
+        '</section>' +
+
+        '<!-- Receipt Upload -->' +
+        '<section class="card" id="uploadCard">' +
+          '<div class="section-title">Upload Payment Proof</div>' +
+          '<label for="utr">UTR / Transaction Reference (optional)</label>' +
+          '<input id="utr" type="text" placeholder="e.g. 412345678901" autocomplete="off">' +
+          '<label for="paidAmt">Amount Paid</label>' +
+          '<input id="paidAmt" type="number" step="0.01" value="' + esc(totalAmt) + '">' +
+          '<label>Payment Screenshot</label>' +
+          '<input id="proofFile" type="file" accept="image/*" hidden>' +
+          '<div class="drop" id="dropZone">' +
+            '<strong>Tap to select screenshot</strong>' +
+            '<span>JPG or PNG receipt image</span>' +
+          '</div>' +
+          '<img id="proofPrev" class="preview" alt="Preview">' +
+          '<button class="btn-pill green" id="submitProof" type="button">Submit Receipt</button>' +
+        '</section>' +
+      '</div>';
+
+    $('#copyUpi').addEventListener('click', function () {
+      copyText(o.u);
+    });
+
+    var proofData = '';
+    var fileInput = $('#proofFile');
+    var dropZone = $('#dropZone');
+    var prev = $('#proofPrev');
+
+    dropZone.addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', async function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { toast('Select an image file'); return; }
+      try {
+        proofData = await compressImage(f);
+        prev.src = proofData;
+        prev.classList.add('on');
+        dropZone.querySelector('strong').textContent = 'Change screenshot';
+        dropZone.querySelector('span').textContent = f.name;
+      } catch (err) {
+        toast('Could not read that image');
+      }
+    });
+
+    $('#submitProof').addEventListener('click', async function () {
+      if (!proofData) { toast('Select your payment screenshot first'); return; }
+      var btn = this;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spin"></span>Uploading…';
+      try {
+        var r = await fetch(API + '/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client: o.n || '',
+            utr: $('#utr').value.trim(),
+            amount: Number($('#paidAmt').value) || totalAmt,
+            image: proofData
+          })
+        });
+        var j = await r.json();
+        if (!r.ok || !j.ok) throw new Error(j.error || 'Upload failed');
+
+        var p = $('#statusPill');
+        p.textContent = 'Submitted';
+        p.className = 'pill';
+        $('#uploadCard').innerHTML =
+          '<div class="state" style="padding:18px 8px">' +
+            '<div class="icon-circle">' +
+              '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">' +
+                '<path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/>' +
+              '</svg>' +
+            '</div>' +
+            '<h1>Receipt received</h1>' +
+            '<p>Reference #' + esc(j.id) + ' has been saved for verification.</p>' +
+          '</div>';
+      } catch (err) {
+        toast(err.message || 'Could not upload receipt');
+        btn.disabled = false;
+        btn.textContent = 'Submit Receipt';
+      }
+    });
+  }
+
+  async function init() {
+    var hash = (location.hash || '').replace(/^#/, '').trim();
+    if (!hash) {
+      showError('No offer link opened', 'Open the full link shared with you to view your summary.', 'Missing Link');
+      return;
+    }
+
+    if (/^[a-z0-9]{8,20}$/i.test(hash)) {
+      try {
+        var r = await fetch(API + '/offer/' + encodeURIComponent(hash));
+        if (r.status === 410) {
+          showError('Link expired', 'This offer link is no longer active.', 'Expired');
+          return;
+        }
+        if (r.status === 404) {
+          showError('Offer not found', 'Please check the link and try again.', 'Not Found');
+          return;
+        }
+        var j = await r.json();
+        if (!j || !j.ok || !j.offer) throw new Error('Invalid response');
+        renderOtpGate(j.offer);
+      } catch (err) {
+        showError('Connection error', 'Could not load this offer right now. Please try again.', 'Offline');
+      }
+      return;
+    }
+
+    var fallback = decodeFallback(hash);
+    if (fallback && fallback.n && fallback.u) {
+      renderOtpGate(fallback);
+    } else {
+      showError('Invalid link', 'This link could not be read.', 'Error');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
